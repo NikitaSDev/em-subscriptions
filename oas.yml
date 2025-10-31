@@ -1,0 +1,193 @@
+openapi: 3.0.4
+info:
+  title: EM-subscriptions - OpenAPI 3.0
+  description: |-
+    Manage user subscriptions and get summary using any filters.
+  contact:
+    email: shchanin@yandex.ru
+  version: "0.9"
+servers:
+  - url: http://localhost:3000/
+tags:
+  - name: subscription
+    description: manage user subscriptions 
+  - name: analytics
+    description: amount
+paths:
+  /subscription:
+    post:
+      tags:
+        - subscription
+      summary: (Summary) Add a new user subscription to the store
+      description: Add a new user subscription to the store.
+      operationId: addPet
+      requestBody:
+        description: Create a new user subscription in the store
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Subscription'
+        required: true
+      responses:
+        '201':
+          description: Successful operation
+        '400':
+          description: Error message
+        '500':
+          description: Error message
+    put:
+      tags:
+        - subscription
+      summary: Update an existing subscription.
+      description: Update an existing subscription.
+      parameters:
+        - $ref: '#/components/parameters/Subscription_id'
+      requestBody:
+        description: Update an existent subscription in the store
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Subscription'
+        required: true
+      responses:
+        '200':
+          description: Successful operation
+        '400':
+          description: Invalid ID supplied
+        '404':
+          description: Subscription not found
+    get:
+      tags:
+        - subscription
+      summary: Finds subscription record by user ID, subscription name and start date.
+      description: Finds subscription record.
+      parameters:
+        - $ref: '#/components/parameters/Subscription_id'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+        '400':
+          description: Invalid query value
+        '404':
+          description: Subscription not found
+    delete:
+      tags:
+        - subscription
+      summary: Delete subscription record from store.
+      description: Delete subscription record from store.
+      responses:
+          '200':
+            description: successful operation
+          '400':
+            description: Invalid query value
+          '404':
+            description: Subscription not found
+  /amount:
+    get:
+      tags:
+        - analytics
+      summary: Calculation of the total cost of all subscriptions.
+      description: Calculation of the total cost of all subscriptions for the selected period with filtering by user ID and subscription name
+      parameters:
+        - $ref: '#/components/parameters/User_id'
+        - $ref: '#/components/parameters/ServiceName'
+        - name: startDateBegin
+          required: false
+          in: query
+          description: begin start date interval
+          schema:
+            type: string
+            minLength: 7
+            maxLength: 7
+          example: 01-2020
+        - name: startDateEnd
+          in: query
+          description: end start date interval
+          required: false
+          schema:
+            type: string
+            minLength: 7
+            maxLength: 7
+          example: 12-2020
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+        '400':
+          description: Invalid query value
+components:
+  schemas:
+    Subscription:
+      required:
+        - service_name
+        - user_id
+        - price
+        - start_date
+      type: object
+      properties:
+        user_id:
+          type: string
+          example: 160601fee-2bf1-4721-ae6f-7636e79a0cba
+        service_name:
+          type: string
+          example: Yandex Plus
+        price:
+          type: integer
+          format: int64
+          example: 400
+        start_date:
+          type: string
+          minLength: 7
+          maxLength: 7
+          example: 07-2025
+        finish_date:
+          type: string
+          minLength: 7
+          maxLength: 7
+          example: 08-2025
+    MonthYear:
+      type: string
+      pattern: '^(0[1-9]|1[0-2])-20\d{2}$'
+      example: "01-2020"
+      
+  parameters:
+    Subscription_id:
+      name: subscription_id
+      in: query
+      description: Subscription identification number
+      schema:
+        type: string
+      example: 999
+    User_id:
+      name: user_id
+      in: query
+      description: User identification number
+      schema:
+        type: string
+      example: 60601fee-2bf1-4721-ae6f-7636e79a0cba
+    ServiceName:
+      name: service_name
+      in: query
+      description: Service name
+      schema:
+        type: string
+      example: Yandex Plus
+    StartDateBegin:
+      name: start_date_begin
+      in: query
+      description: Begin of subscription start date
+      schema:
+        $ref: '#/components/schemas/MonthYear'
+    StartDateEnd:
+      name: start_date_end
+      in: query
+      description: End of subscription start date
+      schema:
+        $ref: '#/components/schemas/MonthYear'
